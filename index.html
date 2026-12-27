@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de-CH"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Webcams Andermatt bis Sedrun</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Webcams"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1733);--ink:light-dark(#14204a,#eef1ff);--soft:light-dark(#4b567d,#b3bce0);--well:light-dark(#e4e8f5,#26305f);--deep:light-dark(#14204a,#080d20);--red:light-dark(#cf1f33,#ff7180)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:calc(env(safe-area-inset-top) + 116px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+h1,h2,h3{margin:0;line-height:1.1}button,a{color:inherit;font:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{position:sticky;top:0;z-index:2;background:var(--deep);color:#fff;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px}h1{font-size:22px}
+.bar button{min-height:44px;padding:0 14px;border:1px solid #ffffff55;border-radius:22px;background:none;color:#fff;cursor:pointer}
+nav{display:flex;overflow-x:auto;padding:0 8px;scrollbar-width:none}nav a{flex:none;padding:11px 8px;min-height:44px;text-decoration:none;font-weight:600}
+main,.info{max-width:1240px;margin:auto;padding-inline:16px}
+.wx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:20px 4px}.wx b{display:block;font-size:26px;line-height:1.15}.wx span{font-size:14px;color:var(--soft)}
+.src{font-size:13px;color:var(--soft);margin:4px 0 14px}.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.links a{display:flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:10px;background:var(--well);text-decoration:none;font-weight:600}
+section{padding-top:28px}h2{font-size:26px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+figure{margin:0}.pic{display:grid;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--well);cursor:pointer;place-items:center}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic.bad{cursor:default;color:var(--soft)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px}h3{font-size:18px}h3+span{font-size:14px;color:var(--soft)}
+.star{flex:none;width:44px;height:44px;border:0;background:none;cursor:pointer}.star svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.8}.star[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
+dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#000;color:#fff}
+dialog[open]{display:flex;flex-direction:column}.top{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px}
+.top button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#fff;color:#000;font-weight:600}
+.view{flex:1;overflow:auto;display:flex;align-items:center}.view img{display:block;margin:auto;max-width:100%;height:auto}.view img.pan{max-width:none;min-width:max-content;flex:none;width:auto;height:70vh;margin:auto 0}
+.hint{margin:0;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);font-size:14px;color:#c8c8c8}
+</style></head><body>
+<header><div class="bar"><h1>Webcams</h1><button id="reload">Aktualisieren</button></div>
+<nav aria-label="Gebiete"><a href="#fav" id="favlink" hidden>Favoriten</a><a href="#gemsstock">Gemsstock</a><a href="#andermatt">Andermatt</a><a href="#guetsch">Nätschen–Gütsch</a><a href="#oberalp">Oberalp</a><a href="#sedrun">Sedrun</a></nav></header>
+<div class="info"><div class="wx"><div><b id="t">–</b><span>Gemsstock</span></div><div><b id="w">–</b><span>Böen, km/h</span></div><div><b id="s">–</b><span>Neuschnee 24 h</span></div></div>
+<p class="src" id="src">Wetterdaten werden geladen</p>
+<div class="links"><a href="https://live.andermatt-sedrun-disentis.ch/anlagen/gemsstock">Anlagen Gemsstock</a><a href="https://live.andermatt-sedrun-disentis.ch/anlagen/andermatt-oberalppass">Anlagen Gütsch–Oberalp</a><a href="https://live.andermatt-sedrun-disentis.ch/anlagen/oberalppass-dieni">Anlagen Oberalp–Dieni</a><a href="https://www.slf.ch/de/lawinenbulletin-und-schneesituation.html">Lawinenbulletin SLF</a></div></div>
+<main id="main"></main>
+<dialog id="dlg" aria-label="Grosses Bild"><div class="top"><strong id="dt"></strong><button id="close">Schliessen</button></div><div class="view" id="view"></div><p class="hint" id="hint"></p></dialog>
+<script>{
+const B='https://backend.roundshot.com/cams/',S='https://webcam.skiarena.ch/',K='https://www.sky-cam.ch/skiarena/',C='https://sedruncam.ch/';
+// id, Name, Zusatz, Bild, 1 = Panorama
+const G=[
+['gemsstock','Gemsstock',[['gems','Gemsstock','2960 m, Panorama',B+'331/default',1],['gurN','Gurschen Nord','2210 m',K+'gurschen_N/gurschen_N.jpg'],['gurS','Gurschen Neuschnee','Messlatte','https://b15.hdrelay.com/camera/6740b8f61c9d37962340bfc3/snapshot'],['tal','Talstation','Parkplatz',K+'pp_gemsstock/pp_gemsstock.jpg']],[]],
+['andermatt','Andermatt Dorf',[['reuss','Andermatt Reuss','Panorama',B+'5c821850a4e4b9e8cfe8bd7bacf8cba1/default',1],['golf','Golfplatz','Panorama',B+'c3adac37264f5daeb2b750022b975275/default',1],['baez','Bäzberg','1800 m, Panorama',B+'fbd52e937aadf27b52ab1cfba197fe9b/default',1]],[]],
+['guetsch','Nätschen und Gütsch',[['naet','Nätschen','1850 m',S+'naetschen/image.jpg'],['guet','Gütsch','2370 m, Panorama',B+'1767/default',1]],[]],
+['oberalp','Oberalp',[['schn','Schneehüenerstock','2610 m, Panorama',B+'fd3c1f2e7ce6532ea68449b15d415146/default',1]],[['Oberalppass, Alpsu',C+'alpsu/webcam.jpg'],['Maighelshütte Nord',C+'maighelsnord/webcam.jpg'],['Maighelshütte Süd',C+'maighels/webcam.jpg']]],
+['sedrun','Milez, Dieni, Sedrun',[['cuol','Cuolm Val','Panorama',B+'e98d8941c2c4b755396825af12374496/default',1],['mile','Milez','1800 m',S+'milez-tal/image.jpg'],['dien','Dieni','Parkplatz',S+'dieni/image.jpg'],['valt','Sedrun Valtgeva','Dorfskigebiet',S+'valtgeva/image.jpg']],[['Alle Kameras von sedruncam.ch',C]]]];
+const $=i=>document.getElementById(i),all=Object.fromEntries(G.flatMap(g=>g[2]).map(c=>[c[0],c]));
+let fav=[],stamp=Date.now();try{fav=JSON.parse(localStorage.getItem('fav')||'[]').filter(i=>all[i])}catch(e){}
+const src=c=>c[3]+'?t='+stamp;
+const card=c=>`<figure><button class="pic" data-c="${c[0]}" aria-label="${c[1]} gross anzeigen"><img loading="lazy" alt="Webcam ${c[1]}" src="${src(c)}"></button><figcaption><div><h3>${c[1]}</h3><span>${c[2]}</span></div><button class="star" data-f="${c[0]}" aria-pressed="${fav.includes(c[0])}" aria-label="${c[1]} als Favorit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.300L12 17.200l-5.600 3.100L7.600 14 3 9.600l6.300-.8z"/></svg></button></figcaption></figure>`;
+const sec=(id,t,cams,links=[])=>`<section id="${id}"><h2>${t}</h2><div class="grid">${cams.map(card).join('')}</div>${links.length?`<div class="links" style="margin-top:16px">${links.map(l=>`<a href="${l[1]}">${l[0]}</a>`).join('')}</div>`:''}</section>`;
+const draw=()=>{$('favlink').hidden=!fav.length;$('main').innerHTML=(fav.length?sec('fav','Favoriten',fav.map(i=>all[i])):'')+G.map(g=>sec(g[0],g[1],g[2],g[3])).join('')};
+document.addEventListener('error',e=>{const p=e.target.closest?.('.pic');if(p){p.classList.add('bad');p.textContent='Bild nicht erreichbar'}},true);
+const weather=async()=>{try{
+ const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=46.60&longitude=8.61&elevation=2960&current=temperature_2m,wind_gusts_10m&hourly=snowfall&past_hours=24&forecast_hours=0&timezone=Europe%2FZurich');
+ if(!r.ok)throw 0;const d=await r.json();$('t').textContent=Math.round(d.current.temperature_2m)+' °C';$('w').textContent=Math.round(d.current.wind_gusts_10m);
+ $('s').textContent=Math.round(d.hourly.snowfall.reduce((a,b)=>a+(b||0),0))+' cm';$('src').textContent='Modellwerte von Open-Meteo, Stand '+d.current.time.slice(11,16)+' Uhr';
+}catch(e){$('src').textContent='Wetterdaten sind gerade nicht erreichbar'}};
+const reload=()=>{stamp=Date.now();draw();weather()};
+reload();$('reload').onclick=reload;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-stamp>3e5)reload()});
+document.addEventListener('click',e=>{
+ const f=e.target.closest('[data-f]'),p=e.target.closest('[data-c]');
+ if(f){const i=f.dataset.f;fav=fav.includes(i)?fav.filter(x=>x!==i):[...fav,i];try{localStorage.setItem('fav',JSON.stringify(fav))}catch(x){}const y=f.getBoundingClientRect().top,own=f.closest('#fav');draw();if(!own){const n=document.querySelector(`section:not(#fav) [data-f="${i}"]`);scrollBy(0,n.getBoundingClientRect().top-y)}return}
+ if(p&&!p.classList.contains('bad')){const c=all[p.dataset.c],im=new Image();im.alt='Webcam '+c[1];if(c[4])im.className='pan';im.src=src(c);$('dt').textContent=c[1];$('hint').textContent=c[4]?'Seitlich wischen für das ganze Panorama':c[2];$('view').replaceChildren(im);$('dlg').showModal()}
+});
+$('close').onclick=()=>$('dlg').close();
+}</script></body></html>
