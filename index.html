@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Webcams"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1733);--ink:light-dark(#14204a,#eef1ff);--soft:light-dark(#4b567d,#b3bce0);--well:light-dark(#e4e8f5,#26305f);--deep:light-dark(#14204a,#080d20);--red:light-dark(#cf1f33,#ff7180)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1733);--ink:light-dark(#14204a,#eef1ff);--soft:light-dark(#4b567d,#b3bce0);--well:light-dark(#e4e8f5,#26305f);--deep:light-dark(#14204a,#080d20);--red:light-dark(#cf1f33,#ff7180);--bar:light-dark(#2f62d0,#7ea6ff)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:calc(env(safe-area-inset-top) + 116px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
@@ -32,13 +32,20 @@ dialog[open]{display:flex;flex-direction:column}.top{display:flex;justify-conten
 .top button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#fff;color:#000;font-weight:600}
 .view{flex:1;overflow:auto;display:flex;align-items:center}.view img{display:block;margin:auto;max-width:100%;height:auto}.view img.pan{max-width:none;min-width:max-content;flex:none;width:auto;height:70vh;margin:auto 0}
 .hint{margin:0;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);font-size:14px;color:#c8c8c8}
+.snow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}.snow h3{margin-bottom:4px}.snow p{margin:0 0 12px;font-size:14px;color:var(--soft)}
+.hs{display:grid;gap:12px}.hs div{display:flex;justify-content:space-between;gap:8px;font-size:15px}.hs small{font-size:13px;color:var(--soft)}.hs i{display:block;height:12px;margin-top:4px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--well);font-weight:600;cursor:pointer}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;text-align:center}.nf div{display:flex;flex-direction:column;justify-content:flex-end;height:150px;border-bottom:2px solid var(--soft);font-weight:600}.nf i{display:block;border-radius:4px 4px 0 0;background:var(--bar)}.nf span{font-size:14px;color:var(--soft)}
 </style></head><body>
 <header><div class="bar"><h1>Webcams</h1><button id="reload">Aktualisieren</button></div>
-<nav aria-label="Gebiete"><a href="#fav" id="favlink" hidden>Favoriten</a><a href="#gemsstock">Gemsstock</a><a href="#andermatt">Andermatt</a><a href="#guetsch">Nätschen–Gütsch</a><a href="#oberalp">Oberalp</a><a href="#sedrun">Sedrun</a></nav></header>
+<nav aria-label="Gebiete"><a href="#fav" id="favlink" hidden>Favoriten</a><a href="#schnee">Schnee</a><a href="#gemsstock">Gemsstock</a><a href="#andermatt">Andermatt</a><a href="#guetsch">Nätschen–Gütsch</a><a href="#oberalp">Oberalp</a><a href="#sedrun">Sedrun</a></nav></header>
 <div class="info"><div class="wx"><div><b id="t">–</b><span>Gemsstock</span></div><div><b id="w">–</b><span>Böen, km/h</span></div><div><b id="s">–</b><span>Neuschnee 24 h</span></div></div>
 <p class="src" id="src">Wetterdaten werden geladen</p>
 <div class="links"><a href="https://live.andermatt-sedrun-disentis.ch/anlagen/gemsstock">Anlagen Gemsstock</a><a href="https://live.andermatt-sedrun-disentis.ch/anlagen/andermatt-oberalppass">Anlagen Gütsch–Oberalp</a><a href="https://live.andermatt-sedrun-disentis.ch/anlagen/oberalppass-dieni">Anlagen Oberalp–Dieni</a><a href="https://www.slf.ch/de/lawinenbulletin-und-schneesituation.html">Lawinenbulletin SLF</a></div></div>
-<main id="main"></main>
+<section id="schnee" class="info"><h2>Schnee</h2><div class="snow">
+<div><h3>Schneehöhe jetzt</h3><p id="hsinfo">Messwerte werden geladen</p><div class="hs" id="hs"></div></div>
+<div><h3>Erwarteter Schneefall</h3><p id="nfinfo">Prognose wird geladen</p><div class="seg" id="seg" hidden></div><div class="nf" id="nf"></div></div>
+</div></section><main id="main"></main>
 <dialog id="dlg" aria-label="Grosses Bild"><div class="top"><strong id="dt"></strong><button id="close">Schliessen</button></div><div class="view" id="view"></div><p class="hint" id="hint"></p></dialog>
 <script>{
 const B='https://backend.roundshot.com/cams/',S='https://webcam.skiarena.ch/',K='https://www.sky-cam.ch/skiarena/',C='https://sedruncam.ch/';
@@ -61,7 +68,26 @@ const weather=async()=>{try{
  if(!r.ok)throw 0;const d=await r.json();$('t').textContent=Math.round(d.current.temperature_2m)+' °C';$('w').textContent=Math.round(d.current.wind_gusts_10m);
  $('s').textContent=Math.round(d.hourly.snowfall.reduce((a,b)=>a+(b||0),0))+' cm';$('src').textContent='Modellwerte von Open-Meteo, Stand '+d.current.time.slice(11,16)+' Uhr';
 }catch(e){$('src').textContent='Wetterdaten sind gerade nicht erreichbar'}};
-const reload=()=>{stamp=Date.now();draw();weather()};
+// Schneehöhe: automatische SLF-Stationen (IMIS), letzte 24 Stunden
+const ST=[['GOS3','Gütsch',2209],['URS2','Giltnasen, Urserntal',2169],['TUJ2','Culmatsch, Sedrun',2262],['TUJ3','Nual, Tujetsch',2211]];
+const depth=async()=>{
+ const rows=(await Promise.all(ST.map(async s=>{try{const r=await fetch('https://measurement-api.slf.ch/public/api/imis/station/'+s[0]+'/measurements');if(!r.ok)return;
+  const v=(await r.json()).filter(m=>typeof m.HS==='number');if(!v.length)return;const l=v[v.length-1];return{n:s[1],e:s[2],h:Math.round(l.HS),d:Math.round(l.HS)-Math.round(v[0].HS),t:new Date(l.measure_date),old:(new Date(l.measure_date)-new Date(v[0].measure_date))<72e6}}catch(e){}}))).filter(Boolean);
+ if(!rows.length){$('hsinfo').textContent='Messwerte sind gerade nicht erreichbar';$('hs').innerHTML='';return}
+ const top=Math.max(100,...rows.map(r=>r.h)),t=new Date(Math.max(...rows.map(r=>r.t)));
+ $('hsinfo').textContent='Gemessen vom SLF, Stand '+t.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'})+' Uhr';
+ $('hs').innerHTML=rows.map(r=>`<section style="padding:0"><div><span>${r.n} <small>${r.e} m</small></span><span><b>${r.h} cm</b>${r.old?'':` <small>${r.d>0?'+':r.d<0?'−':'±'}${Math.abs(r.d)} in 24 h</small>`}</span></div><i style="width:${Math.max(0,r.h)/top*100}%"></i></section>`).join('')};
+// Prognose: ICON-Modell von MeteoSchweiz über Open-Meteo
+const PL=[['Gemsstock',46.60,8.61,2960],['Gütsch',46.65,8.62,2370],['Sedrun',46.68,8.77,1450]];let fc=null,pl=0;
+const drawFc=()=>{const d=fc[pl].daily,v=d.snowfall_sum,top=Math.max(10,...v.map(x=>x||0));
+ $('seg').hidden=false;$('seg').innerHTML=PL.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===pl}">${p[0]}</button>`).join('');
+ $('nfinfo').textContent=PL[pl][3]+' m, Neuschnee pro Tag in cm. Modell von MeteoSchweiz';
+ $('nf').innerHTML=d.time.slice(0,5).map((t,i)=>{const x=v[i],k=new Date(t+'T12:00:00');return`<section style="padding:0"><div>${x==null?'–':x>0&&x<1?'<1':Math.round(x)}<i style="height:${(x||0)/top*115}px"></i></div><span>${i?k.toLocaleDateString('de-CH',{weekday:'short'}):'Heute'}</span></section>`}).join('')};
+const forecast=async()=>{try{const a=i=>PL.map(p=>p[i]).join(',');
+ const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+a(1)+'&longitude='+a(2)+'&elevation='+a(3)+'&daily=snowfall_sum&models=meteoswiss_icon_seamless&forecast_days=5&timezone=Europe%2FZurich');
+ if(!r.ok)throw 0;const d=await r.json();if(!Array.isArray(d)||!d[0].daily.snowfall_sum.some(x=>x!=null))throw 0;fc=d;drawFc()}catch(e){if(!fc)$('nfinfo').textContent='Prognose ist gerade nicht erreichbar'}};
+$('seg').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pl=+b.dataset.p;drawFc()}};
+const reload=()=>{stamp=Date.now();draw();weather();depth();forecast()};
 reload();$('reload').onclick=reload;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-stamp>3e5)reload()});
 document.addEventListener('click',e=>{
